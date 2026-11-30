@@ -4,9 +4,9 @@ version = "0.1.0"
 description = "Weekly table overview, SQL access and health status of the dataset repositories"
 requires-python = ">=3.11"
 dependencies = [
-    "duckdb==2.0.0",
+    "duckdb==2.0.1",
     # Same version as in the dataset repositories
-    "httpx==0.28.1",
+    "httpx==0.29.0",
 ]
 
 [dependency-groups]
