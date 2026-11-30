@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dataset SQL Console</title>
+  <meta name="description" content="SQL queries on the tables of the dataset repositories, run in the browser with DuckDB.">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="assets/sql.js"></script>
+</head>
+<body data-page="sql">
+  <header class="site-header">
+    <div class="inner">
+      <a class="site-title" href="index.html">Dataset Monitoring</a>
+      <nav class="site-nav" aria-label="Pages">
+        <a href="index.html" data-page="health">Health</a>
+        <a href="tables.html" data-page="tables">Tables</a>
+        <a href="sql.html" data-page="sql">SQL</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>SQL console</h1>
+    <p class="lead">Queries run in this browser with DuckDB. Tables are named <code>dataset.table</code>, e.g. <code>politics.polls</code>; a table is downloaded when a query first uses it.</p>
+    <div class="console">
+      <aside class="panel catalog" aria-label="Tables">
+        <input type="search" id="catalog-filter" placeholder="Filter tables" aria-label="Filter tables">
+        <div id="catalog"><p class="muted small">Loading tables...</p></div>
+      </aside>
+      <section>
+        <div class="panel editor-panel">
+          <label for="sql" class="visually-hidden">SQL query</label>
+          <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <div class="editor-actions">
+            <button class="button primary" id="run" disabled>Run</button>
+            <select id="examples" aria-label="Example queries">
+              <option value="">Example queries</option>
+            </select>
+            <button class="button" id="download" disabled>Download CSV</button>
+            <span id="query-status" role="status">Loading DuckDB...</span>
+          </div>
+          <p class="help">Ctrl+Enter or Cmd+Enter runs the query. The result shows up to 1,000 rows; the CSV contains all rows.</p>
+        </div>
+        <div class="results" id="results"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"></footer>
+</body>
+</html>

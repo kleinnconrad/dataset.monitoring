@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dataset Tables</title>
+  <meta name="description" content="Tables of the dataset repositories with their columns and record counts.">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="assets/tables.js"></script>
+</head>
+<body data-page="tables">
+  <header class="site-header">
+    <div class="inner">
+      <a class="site-title" href="index.html">Dataset Monitoring</a>
+      <nav class="site-nav" aria-label="Pages">
+        <a href="index.html" data-page="health">Health</a>
+        <a href="tables.html" data-page="tables">Tables</a>
+        <a href="sql.html" data-page="sql">SQL</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Tables</h1>
+    <p class="lead" id="lead">Tables of each dataset with their columns and the records loaded by the weekly build.</p>
+    <div class="toolbar">
+      <input type="search" id="filter" placeholder="Filter tables and columns" aria-label="Filter tables and columns">
+      <span class="muted small" id="filter-count"></span>
+    </div>
+    <div id="content"><p class="muted">Loading tables...</p></div>
+  </main>
+  <footer class="site-footer"></footer>
+</body>
+</html>

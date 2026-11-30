@@ -1,0 +1,77 @@
+name: Build and Deploy Site
+run-name: Monitoring build (${{ github.event_name }})
+
+on:
+  schedule:
+    # Sundays 07:23 Berlin time, after the pipeline runs of Friday and Saturday;
+    # GitHub delays schedules at the full hour
+    - cron: '23 7 * * 0'
+      timezone: 'Europe/Berlin'
+  # Changes of the code, the configuration or the pages are published right away
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'web/**'
+      - 'config/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a running deployment is not cancelled
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v7
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v7
+
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.11'
+
+    - name: Install Dependencies
+      run: uv sync --frozen
+
+    # The dataset repositories are public; GITHUB_TOKEN only raises the API rate limit
+    - name: Build Site
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: uv run python src/main.py --output build/site
+
+    - name: Configure Pages
+      uses: actions/configure-pages@v6
+
+    - name: Upload Site
+      uses: actions/upload-pages-artifact@v5
+      with:
+        path: build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v5

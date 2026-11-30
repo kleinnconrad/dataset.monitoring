@@ -1,0 +1,82 @@
+# Datasets monitored by the weekly build.
+#
+# Ids are permanent: an id names the SQL schema of the dataset in the SQL console and the
+# folder of its Parquet files on the site. Fields:
+#   id            Schema name in SQL (lowercase letters, digits and underscores)
+#   title         Name shown on the site
+#   repository    GitHub repository (owner/name); must be public
+#   branch        Branch that holds the data
+#   workflow      File name of the pipeline workflow whose runs are checked
+#   schedule      Schedule of the pipeline, shown on the dashboard
+#   max_age_days  The dataset is out of date when its last successful pipeline run or its
+#                 newest data file is older than this
+#   state_format  Layout of data/state: "collectors" (run_log.jsonl, collectors.json and
+#                 sources.json) or "fashion" (run_log.jsonl and sources.json)
+#   file_pattern  Regular expression for the data files, matched against the path in the
+#                 repository; the groups "table" and "date" (YYYY-MM-DD) are required
+#   full_tables   Tables loaded with all files instead of the window: small registries and
+#                 catalogs that are written once and changed rarely
+
+[build]
+# Days of data loaded per table, counted back from the day of the build (inclusive)
+window_days = 14
+
+[[datasets]]
+id = "fashion"
+title = "Fashion"
+repository = "kleinnconrad/dataset.fashion"
+branch = "main"
+workflow = "daily_scraper.yml"
+schedule = "Tuesdays and Fridays"
+max_age_days = 5
+state_format = "fashion"
+file_pattern = '^data/\d{4}/\d{2}/(?P<table>fashion_analytics)_(?P<date>\d{4}-\d{2}-\d{2})\.json$'
+full_tables = []
+
+[[datasets]]
+id = "politics"
+title = "Politics Germany"
+repository = "kleinnconrad/dataset.politics.germany"
+branch = "main"
+workflow = "pipeline.yml"
+schedule = "Tuesdays and Fridays"
+max_age_days = 5
+state_format = "collectors"
+file_pattern = '^data/(?P<table>[a-z0-9_]+)/year=\d{4}/month=\d{2}/(?P=table)_(?P<date>\d{4}-\d{2}-\d{2})\.json$'
+full_tables = ["politicians"]
+
+[[datasets]]
+id = "popculture"
+title = "Popculture Germany"
+repository = "kleinnconrad/dataset.popculture.germany"
+branch = "main"
+workflow = "pipeline.yml"
+schedule = "Tuesdays and Fridays"
+max_age_days = 5
+state_format = "collectors"
+file_pattern = '^data/(?P<table>[a-z0-9_]+)/year=\d{4}/month=\d{2}/(?P=table)_(?P<date>\d{4}-\d{2}-\d{2})\.json$'
+full_tables = ["chart_catalog", "entities"]
+
+[[datasets]]
+id = "sociodemographics"
+title = "Sociodemographics Germany"
+repository = "kleinnconrad/dataset.sociodemographics.germany"
+branch = "main"
+workflow = "pipeline.yml"
+schedule = "Wednesdays and Saturdays"
+max_age_days = 5
+state_format = "collectors"
+file_pattern = '^data/(?P<table>[a-z0-9_]+)/year=\d{4}/month=\d{2}/(?P=table)_(?P<date>\d{4}-\d{2}-\d{2})\.json$'
+full_tables = ["press_catalog", "regions", "series_catalog", "snapshot_catalog"]
+
+[[datasets]]
+id = "technology"
+title = "Technology"
+repository = "kleinnconrad/dataset.technology"
+branch = "main"
+workflow = "pipeline.yml"
+schedule = "Tuesdays and Fridays"
+max_age_days = 5
+state_format = "collectors"
+file_pattern = '^data/(?P<table>[a-z0-9_]+)/year=\d{4}/month=\d{2}/(?P=table)_(?P<date>\d{4}-\d{2}-\d{2})\.json$'
+full_tables = ["technologies"]

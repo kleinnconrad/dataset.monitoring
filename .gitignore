@@ -1,0 +1,23 @@
+# Environments and secrets
+.env
+.venv
+env/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+
+# IDEs
+.vscode/
+.idea/
+
+# Build output: the site and the partial clones of the dataset repositories
+build/
+dist/
+*.egg-info/
