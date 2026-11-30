@@ -49,7 +49,9 @@ The workflow `build.yml` runs on Sundays at 07:23 Berlin time, after the pipelin
 4. Converts each table into `data/<dataset>/<table>.parquet` with DuckDB. Columns are inferred from all records, and files with different columns are combined by name. The column `_file_date` holds the date of the file a record was read from. A table without files in the window is published with its columns and no records.
 5. Reads the latest runs of the pipeline workflow from the GitHub API and evaluates the health checks.
 
-The build writes the site to `build/site`, which is uploaded as the Pages artifact. Nothing is committed: the repository holds only code and configuration.
+The build writes the site to `build/site`. Nothing is committed: the repository holds only code and configuration.
+
+The Parquet files are GitHub Actions artifacts, not files of the repository. The workflow packs `build/site` (the pages, the Parquet files and `data/status.json`) into the artifact `github-pages` of its run, which GitHub keeps for one day, and deploys it to GitHub Pages. The site serves each table at `https://kleinnconrad.github.io/dataset.monitoring/data/<dataset>/<table>.parquet`. Every deployment replaces the previous one, so the site holds only the files of the latest build; the complete history stays in the dataset repositories as JSON.
 
 A dataset that cannot be cloned or read is reported as failing on the dashboard; the other datasets are still built.
 
@@ -69,7 +71,7 @@ The status of a dataset is the highest level of its checks: healthy, needs atten
 
 ## 5. SQL Console
 
-The console runs [DuckDB-WASM](https://github.com/duckdb/duckdb-wasm) 1.32.0, loaded from jsDelivr, in the browser. Tables are named `<dataset>.<table>`. When a query names a table for the first time, the console downloads its Parquet file and registers it as a view; tables that are not used are not downloaded. DuckDB loads its Parquet reader from `extensions.duckdb.org` on first use.
+The console runs [DuckDB-WASM](https://github.com/duckdb/duckdb-wasm) 1.32.0, loaded from jsDelivr, in the browser. Tables are named `<dataset>.<table>`. When a query names a table for the first time, the console downloads its Parquet file from the site (see [Build Process](#3-build-process)) and registers it as a view; tables that are not used are not downloaded. DuckDB loads its Parquet reader from `extensions.duckdb.org` on first use.
 
 Examples:
 
