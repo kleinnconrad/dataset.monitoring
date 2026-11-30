@@ -85,7 +85,8 @@ def test_data_age() -> None:
 
 def test_failing_and_partial_collectors() -> None:
     run_log = [
-        {"started": "2026-11-24T09:00:00+00:00", "collectors": {"polls": {"status": "failed"}}},
+        {"started": "2026-11-24T09:00:00+00:00",
+         "collectors": {"polls": {"status": "failed"}, "votes": {"status": "failed"}}},
         {
             "started": "2026-11-27T09:36:48+00:00",
             "collectors": {
@@ -117,6 +118,35 @@ def test_failing_and_partial_collectors() -> None:
     assert "BlockedError" in failing[0].detail
     partial = [c for c in checks if c.level == "info"]
     assert partial and "downloads" in partial[0].title
+
+
+def test_collectors_that_left_the_schedule_are_not_failing() -> None:
+    run_log = [
+        {"started": "2026-11-20T09:00:00+00:00", "collectors": {"polls": {"status": "ok"}, "old": {"status": "ok"}}},
+        {"started": "2026-11-24T09:00:00+00:00", "collectors": {"polls": {"status": "ok"}, "old": {"status": "failed"}}},
+        {"started": "2026-11-24T12:00:00+00:00", "collectors": {"polls": {"status": "ok"}}},
+        {"started": "2026-11-27T09:00:00+00:00", "collectors": {"polls": {"status": "ok"}}},
+        {"started": "2026-11-28T09:00:00+00:00", "collectors": {"polls": {"status": "ok"}}},
+    ]
+    collectors = {"collectors": {"polls": {"consecutive_failures": 0},
+                                 "old": {"consecutive_failures": 1, "last_error": "blocked"}}}
+    checks = check_collectors(run_log, collectors)
+    assert checks[0].level == "ok"
+    assert checks[0].title == "1 of 1 collectors without errors"
+    assert [(c.level, c.title) for c in checks[1:]] == [("info", "Not in the last 3 runs: old")]
+
+
+def test_alternating_runs_keep_their_collectors_scheduled() -> None:
+    # A full run followed by runs of the feeds only, as in the sociodemographics pipeline
+    run_log = [
+        {"started": "2026-11-25T09:00:00+00:00", "collectors": {"feeds": {"status": "ok"}, "ecb": {"status": "failed"}}},
+        {"started": "2026-11-28T09:00:00+00:00", "collectors": {"feeds": {"status": "ok"}}},
+    ]
+    collectors = {"collectors": {"feeds": {"consecutive_failures": 0},
+                                 "ecb": {"consecutive_failures": 1, "last_error": "HTTP 500"}}}
+    checks = check_collectors(run_log, collectors)
+    assert checks[0].level == "warning"
+    assert [c.title for c in checks if c.key == "collector"] == ["Collector 'ecb' is failing"]
 
 
 def test_healthy_collectors() -> None:

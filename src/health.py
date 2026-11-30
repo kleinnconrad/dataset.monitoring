@@ -24,6 +24,10 @@ logger = logging.getLogger(__name__)
 LEVEL_ORDER = {"ok": 0, "info": 0, "warning": 1, "error": 2}
 FAILED_CONCLUSIONS = frozenset({"failure", "timed_out", "startup_failure"})
 FAILING_COLLECTOR_STATUSES = frozenset({"failed", "skipped", "blocked"})
+# A collector that appears in none of the newest run log entries is no longer scheduled; its
+# entry in collectors.json is kept by the pipeline but does not describe the current state.
+# Three entries cover pipelines whose runs alternate between collector sets.
+RECENT_RUNS = 3
 
 
 @dataclass(frozen=True)
@@ -250,7 +254,9 @@ def check_collectors(run_log: list[dict], collectors: dict | None) -> list[Check
     """Check the collectors of a pipeline with the state format "collectors".
 
     The status of each collector is taken from the newest entry of the run log; failing
-    collectors are explained with their entry in collectors.json.
+    collectors are explained with their entry in collectors.json. Collectors that appear
+    in none of the newest RECENT_RUNS entries of the run log are no longer scheduled; their
+    failures in collectors.json are noted, not counted.
 
     Args:
         run_log (list[dict]): Entries of data/state/run_log.jsonl.
@@ -258,10 +264,11 @@ def check_collectors(run_log: list[dict], collectors: dict | None) -> list[Check
 
     Returns:
         list[Check]: A summary with the key "collectors" and one check with the key
-            "collector" per failing collector.
+            "collector" per failing or no longer scheduled collector.
     """
     states = (collectors or {}).get("collectors", {})
-    latest = next((e for e in reversed(run_log) if isinstance(e.get("collectors"), dict)), None)
+    runs = [e for e in run_log if isinstance(e.get("collectors"), dict)]
+    latest = runs[-1] if runs else None
     if latest is None and not states:
         return [Check("collectors", "warning", "No collector state found",
                       "data/state/run_log.jsonl and collectors.json are missing or empty")]
@@ -272,12 +279,17 @@ def check_collectors(run_log: list[dict], collectors: dict | None) -> list[Check
         name for name, o in outcomes.items()
         if isinstance(o, dict) and o.get("status") in FAILING_COLLECTOR_STATUSES
     }
+    if runs:
+        scheduled = {name for entry in runs[-RECENT_RUNS:] for name in entry["collectors"]}
+        unscheduled = sorted(name for name in states if name not in scheduled)
+    else:
+        scheduled, unscheduled = set(states), []
     failing |= {
         name for name, s in states.items()
-        if isinstance(s, dict) and (s.get("consecutive_failures") or 0) > 0
+        if name in scheduled and isinstance(s, dict) and (s.get("consecutive_failures") or 0) > 0
     }
 
-    total = len(set(outcomes) | set(states))
+    total = len(set(outcomes) | (set(states) & scheduled))
     run_detail = ""
     if latest:
         started = _format_state_time(latest.get("started", "unknown"))
@@ -309,6 +321,10 @@ def check_collectors(run_log: list[dict], collectors: dict | None) -> list[Check
     if partial:
         checks.append(Check("collector", "info",
                             f"Stopped early at a deadline or quota: {', '.join(partial)}"))
+    if unscheduled:
+        checks.append(Check("collector", "info",
+                            f"Not in the last {RECENT_RUNS} runs: {', '.join(unscheduled)}",
+                            "Entries kept in collectors.json; not counted as failing"))
     return checks
 
 
