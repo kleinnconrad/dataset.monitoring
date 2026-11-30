@@ -22,6 +22,18 @@
 window_days = 14
 
 [[datasets]]
+id = "economics"
+title = "Economics Germany"
+repository = "kleinnconrad/dataset.economics.germany"
+branch = "main"
+workflow = "pipeline.yml"
+schedule = "Tuesdays and Fridays"
+max_age_days = 5
+state_format = "collectors"
+file_pattern = '^data/(?P<table>[a-z0-9_]+)/year=\d{4}/month=\d{2}/(?P=table)_(?P<date>\d{4}-\d{2}-\d{2})\.json$'
+full_tables = ["companies", "series_catalog"]
+
+[[datasets]]
 id = "fashion"
 title = "Fashion"
 repository = "kleinnconrad/dataset.fashion"

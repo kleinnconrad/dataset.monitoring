@@ -30,13 +30,14 @@ All pages read `data/status.json`, which the build writes.
 
 | Id (SQL schema) | Repository | Pipeline workflow | Schedule | Tables loaded in full |
 |---|---|---|---|---|
+| `economics` | [kleinnconrad/dataset.economics.germany](https://github.com/kleinnconrad/dataset.economics.germany) | `pipeline.yml` | Tuesdays and Fridays | `companies`, `series_catalog` |
 | `fashion` | [kleinnconrad/dataset.fashion](https://github.com/kleinnconrad/dataset.fashion) | `daily_scraper.yml` | Tuesdays and Fridays | none |
 | `politics` | [kleinnconrad/dataset.politics.germany](https://github.com/kleinnconrad/dataset.politics.germany) | `pipeline.yml` | Tuesdays and Fridays | `politicians` |
 | `popculture` | [kleinnconrad/dataset.popculture.germany](https://github.com/kleinnconrad/dataset.popculture.germany) | `pipeline.yml` | Tuesdays and Fridays | `chart_catalog`, `entities` |
 | `sociodemographics` | [kleinnconrad/dataset.sociodemographics.germany](https://github.com/kleinnconrad/dataset.sociodemographics.germany) | `pipeline.yml` | Wednesdays and Saturdays | `press_catalog`, `regions`, `series_catalog`, `snapshot_catalog` |
 | `technology` | [kleinnconrad/dataset.technology](https://github.com/kleinnconrad/dataset.technology) | `pipeline.yml` | Tuesdays and Fridays | `technologies` |
 
-The datasets are listed in `config/datasets.toml`. A table is a group of data files with the same name: `data/<table>/year=YYYY/month=MM/<table>_YYYY-MM-DD.json` in four repositories and `data/YYYY/MM/fashion_analytics_YYYY-MM-DD.json` in the fashion repository.
+The datasets are listed in `config/datasets.toml`. A table is a group of data files with the same name: `data/<table>/year=YYYY/month=MM/<table>_YYYY-MM-DD.json` in five repositories and `data/YYYY/MM/fashion_analytics_YYYY-MM-DD.json` in the fashion repository.
 
 ## 3. Build Process
 
@@ -112,7 +113,7 @@ Environment variables:
 
 | Variable | Required | Meaning |
 |---|---|---|
-| `GITHUB_TOKEN` | No | Raises the rate limit of the GitHub API from 60 to 1,000 requests per hour. The workflow passes its own token; the build sends 5 requests. |
+| `GITHUB_TOKEN` | No | Raises the rate limit of the GitHub API from 60 to 1,000 requests per hour. The workflow passes its own token; the build sends one request per dataset. |
 
 ## 7. Local Usage
 
@@ -153,5 +154,5 @@ The tests run offline: they clone local git repositories and mock the GitHub API
 - The status is updated once a week (and on pushes to `main`). A pipeline run that fails after the build appears on the dashboard with the next build; the workflow can be started by hand for an earlier check.
 - The window is based on the file dates, i.e. the day of the pipeline run that wrote a record, not on dates inside the records.
 - Tables whose collectors run monthly or less often have no records in the window for most of the month; they are listed with their columns and zero records.
-- The SQL console holds the downloaded tables in the memory of the browser. The current data of all tables is about 5 MB as Parquet.
+- The SQL console holds the downloaded tables in the memory of the browser. The current data of all tables is about 6.5 MB as Parquet.
 - The published records keep the field `license` that the dataset repositories store with their sources' terms. The repository has no license file and grants no license for its code or the published data.

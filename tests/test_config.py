@@ -11,7 +11,7 @@ def test_repository_config_is_valid() -> None:
     config = load_config()
     assert config.window_days >= 1
     assert [d.id for d in config.datasets] == [
-        "fashion", "politics", "popculture", "sociodemographics", "technology",
+        "economics", "fashion", "politics", "popculture", "sociodemographics", "technology",
     ]
 
 
@@ -21,6 +21,8 @@ def test_repository_config_is_valid() -> None:
         ("fashion", "data/2026/11/fashion_analytics_2026-11-27.json", "fashion_analytics", "2026-11-27"),
         ("politics", "data/news_items/year=2026/month=11/news_items_2026-11-27.json", "news_items", "2026-11-27"),
         ("technology", "data/llm_prices/year=2026/month=10/llm_prices_2026-10-30.json", "llm_prices", "2026-10-30"),
+        ("economics", "data/economic_series/year=2026/month=11/economic_series_2026-11-27.json",
+         "economic_series", "2026-11-27"),
     ],
 )
 def test_file_patterns_match_the_repository_layouts(
