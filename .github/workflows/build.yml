@@ -71,7 +71,54 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
     - name: Deploy to GitHub Pages
       id: deployment
       uses: actions/deploy-pages@v5
+
+  # Reports the result of scheduled and manual runs, also when a job failed or
+  # was cancelled; runs started by a push are not reported. As in the dataset
+  # repositories, a commit comment mentions the owner, and GitHub sends the
+  # owner an email for the mention.
+  notify:
+    needs: [build, deploy]
+    if: always() && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+    - name: Comment on Commit
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        OWNER: ${{ github.repository_owner }}
+        REPOSITORY: ${{ github.repository }}
+        COMMIT_SHA: ${{ github.sha }}
+        BUILD_RESULT: ${{ needs.build.result }}
+        DEPLOY_RESULT: ${{ needs.deploy.result }}
+        PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        EVENT_NAME: ${{ github.event_name }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        if [ "$BUILD_RESULT" = success ] && [ "$DEPLOY_RESULT" = success ]; then
+          outcome=succeeded
+        else
+          outcome=failed
+        fi
+        body="@$OWNER - Monitoring build $outcome
+
+        - **Trigger**: $EVENT_NAME
+        - **Build**: $BUILD_RESULT
+        - **Deploy**: $DEPLOY_RESULT
+        - **Run**: $RUN_URL"
+        if [ -n "$PAGE_URL" ]; then
+          body="$body
+        - **Site**: $PAGE_URL"
+        fi
+        gh api --method POST \
+          -H "Accept: application/vnd.github+json" \
+          "/repos/$REPOSITORY/commits/$COMMIT_SHA/comments" \
+          -f body="$body" \
+          --jq .html_url

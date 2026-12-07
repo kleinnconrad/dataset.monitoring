@@ -139,6 +139,8 @@ python -m http.server --directory build/site 8000
 
 GitHub Pages must be enabled once with the source "GitHub Actions": Settings, Pages, Build and deployment, Source: GitHub Actions. The workflow `build.yml` then deploys the site on every run. The dataset repositories must stay public, since the build reads them without credentials.
 
+After each scheduled or manually started run, the job `notify` posts a comment on the built commit that mentions the repository owner, as the dataset repositories do after their data commits. The comment states whether the build and the deployment succeeded and links the run and, after a deployment, the site. GitHub sends the owner an email for the mention if email is enabled for "Participating, @mentions and custom" in the notification settings of the account. The job also runs when a job failed or was cancelled; runs started by a push are not reported. It uses the token of the workflow and needs no secrets. A successful build does not mean that the datasets are healthy; their status is shown on the site.
+
 ## 9. Development
 
 ```bash
@@ -154,6 +156,7 @@ The tests run offline: they clone local git repositories and mock the GitHub API
 ## 10. Limitations
 
 - The status is updated once a week (and on pushes to `main`). A pipeline run that fails after the build appears on the dashboard with the next build; the workflow can be started by hand for an earlier check.
+- No email is sent for a run that does not start. GitHub disables the schedule of a public repository after 60 days without activity in the repository.
 - The window is based on the file dates, i.e. the day of the pipeline run that wrote a record, not on dates inside the records.
 - Tables whose collectors run monthly or less often have no records in the window for most of the month; they are listed with their columns and zero records.
 - The SQL console holds the downloaded tables in the memory of the browser. The current data of all tables is about 6.5 MB as Parquet.
