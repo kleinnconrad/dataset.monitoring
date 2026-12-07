@@ -62,7 +62,7 @@ A dataset that cannot be cloned or read is reported as failing on the dashboard;
 | Last pipeline run | GitHub API, runs of the pipeline workflow on `main` | Error if the latest completed run failed or timed out; warning if it was cancelled or skipped |
 | Last successful run | GitHub API | Error if it is older than `max_age_days` (5 days) or missing |
 | Newest data | Dates of the data files | Error if the newest file is older than `max_age_days` |
-| Collectors | `run_log.jsonl`, `collectors.json` | Warning for each collector that failed, was skipped or blocked in the last run, or has consecutive failures; collectors that stopped at a deadline or quota are noted |
+| Collectors | `run_log.jsonl`, `collectors.json` | Warning for each collector that failed, was skipped or blocked in the last run, or has consecutive failures; collectors that stopped at a deadline or quota, and collectors that no longer run (not in the last three runs), are noted |
 | Last run (fashion) | `run_log.jsonl` | Error if the last normal run ended with a fatal error; failed feeds are noted |
 | Sources | `sources.json` | Counts per source status, for information |
 | Collection | The build | Error if the repository could not be read; warning if a table could not be converted |

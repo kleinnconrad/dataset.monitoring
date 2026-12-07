@@ -129,11 +129,13 @@ def test_collectors_that_left_the_schedule_are_not_failing() -> None:
         {"started": "2026-11-28T09:00:00+00:00", "collectors": {"polls": {"status": "ok"}}},
     ]
     collectors = {"collectors": {"polls": {"consecutive_failures": 0},
-                                 "old": {"consecutive_failures": 1, "last_error": "blocked"}}}
+                                 "old": {"consecutive_failures": 1, "last_error": "blocked",
+                                         "last_run": "2026-11-24T09:00:00Z"}}}
     checks = check_collectors(run_log, collectors)
     assert checks[0].level == "ok"
     assert checks[0].title == "1 of 1 collectors without errors"
-    assert [(c.level, c.title) for c in checks[1:]] == [("info", "Not in the last 3 runs: old")]
+    assert [(c.level, c.title) for c in checks[1:]] == [("info", "Collector no longer run: old")]
+    assert checks[1].detail.startswith("Not in the last 3 runs (old last ran 2026-11-24 09:00 UTC).")
 
 
 def test_alternating_runs_keep_their_collectors_scheduled() -> None:

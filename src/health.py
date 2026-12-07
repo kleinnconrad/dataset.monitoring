@@ -322,9 +322,16 @@ def check_collectors(run_log: list[dict], collectors: dict | None) -> list[Check
         checks.append(Check("collector", "info",
                             f"Stopped early at a deadline or quota: {', '.join(partial)}"))
     if unscheduled:
-        checks.append(Check("collector", "info",
-                            f"Not in the last {RECENT_RUNS} runs: {', '.join(unscheduled)}",
-                            "Entries kept in collectors.json; not counted as failing"))
+        last_runs = []
+        for name in unscheduled:
+            last_run = states[name].get("last_run") if isinstance(states.get(name), dict) else None
+            last_runs.append(f"{name} last ran {_format_state_time(last_run)}" if last_run else f"{name} never ran")
+        checks.append(Check(
+            "collector", "info",
+            f"Collector{'s' if len(unscheduled) > 1 else ''} no longer run: {', '.join(unscheduled)}",
+            f"Not in the last {RECENT_RUNS} runs ({'; '.join(last_runs)}). The names are collectors, not "
+            "tables; their entries are kept in collectors.json and not counted as failing.",
+        ))
     return checks
 
 
